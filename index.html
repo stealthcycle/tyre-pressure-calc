@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Tyre pressure calculator</title>
-<meta name="claude:search" content="A road and gravel bike tyre pressure calculator styled like the Cycling Fuel Planner. Enter rider and bike weight in kilograms, pick a tyre width with quick buttons, rim width, wheel size, rim type, casing and conditions, and read front and rear pressures in psi on coloured result tiles. Modelled on the SRAM AXS tyre pressure guide.">
+<meta name="claude:search" content="A road and gravel bike tyre pressure calculator styled like the Cycling Fuel Planner. Enter rider and bike weight in kilograms, pick a tyre width with quick buttons, rim width, wheel size, rim type, casing and conditions, and read front and rear pressures in psi on coloured result tiles.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -110,6 +110,7 @@ input[type=number]{-moz-appearance:textfield}
 .warn.show{display:block}
 
 .site-foot{text-align:center;padding:.4rem 0 1.4rem;color:var(--muted);font-size:.78rem;line-height:1.5}
+.site-foot p{margin:0}
 .site-foot a{color:inherit;text-decoration:underline}
 
 /* Help popup */
@@ -279,7 +280,8 @@ button:focus-visible,input:focus-visible{outline:3px solid rgba(47,91,234,.45);o
   </main>
 
   <footer class="site-foot">
-    <p>Modelled on the <a href="https://axs.sram.com/guides/tire/pressure">SRAM AXS tyre pressure guide</a>. Tubeless starting pressures: fine-tune by feel and stay within your tyre and rim limits.</p>
+    <p>&copy; <span id="foot-year">2026</span> stealthcycle &middot; Tyre Pressure Calculator</p>
+    <p>Estimates only. Use as a starting point, fine-tune by feel and stay within your tyre and rim limits.</p>
   </footer>
 </div>
 
@@ -295,7 +297,7 @@ button:focus-visible,input:focus-visible{outline:3px solid rgba(47,91,234,.45);o
         <li><strong>Read front and rear psi</strong> from the coloured tiles. The rear runs higher because it carries more of your weight.</li>
       </ol>
       <p class="howto-h">How it works</p>
-      <p class="muted">SRAM doesn't publish the formula behind its AXS guide, so this calculator is fitted to SRAM's own published results and lands within about 3% of them on standard casings. The casing adjustment is an estimate. Hookless rims are capped at 72.5 psi (5 bar).</p>
+      <p class="muted">Pressures are tubeless starting points, based on the load each tyre carries and its width on your rim. The casing adjustment is an estimate. Hookless rims are capped at 72.5 psi (5 bar).</p>
     </div>
   </div>
 </div>
@@ -306,7 +308,7 @@ const WIDTHS={road:[25,28,30,32],gravel:[38,40,45,50]};
 const RIMS={road:[19,21,23,25],gravel:[23,25,27]};
 const DEF={type:'road',wet:'dry',rider:75,bike:8.5,width:28,rim:21,wheel:'700c',rimType:'crochet',casing:'standard'};
 const BIKE_DEF={road:8.5,gravel:9.8};
-// Fitted to SRAM AXS outputs (dry, tubeless, standard casing, 700c): rear psi = K * load^A / effectiveWidth^B
+// Base model (dry, tubeless, standard casing, 700c): rear psi = K * load^A / effectiveWidth^B
 const K=709.5,A=0.5737,B=1.4573,RIM_GAIN=0.4,RIM_REF=21,FRONT=0.94;
 const SURF={road:1,gravel:0.9},WET=0.9,WHEEL={'700c':1,'650b':1.08};
 const CASING={thin:1.03,standard:1,reinforced:0.96};
@@ -415,6 +417,7 @@ $('pop-close').addEventListener('click',()=>pop.classList.remove('show'));
 pop.addEventListener('click',e=>{if(e.target===pop)pop.classList.remove('show')});
 document.addEventListener('keydown',e=>{if(e.key==='Escape')pop.classList.remove('show')});
 
+try{$('foot-year').textContent=new Date().getFullYear()}catch(e){}
 themeLbl();setType(s.type);render();
 }
 </script>
