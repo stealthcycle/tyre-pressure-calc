@@ -168,6 +168,7 @@ button:focus-visible,input:focus-visible{outline:3px solid rgba(47,91,234,.45);o
 .saved button.x{padding:.45rem .7rem .45rem .35rem;color:var(--muted);font-weight:800}
 .saved button.x:hover{color:#C2410C}
 .saved.on{border-color:#2F5BEA}
+.empty-bikes{font-size:.78rem;color:var(--muted)}
 .save-row{display:none;gap:.4rem;align-items:center;flex-wrap:wrap}
 .save-row.show{display:flex}
 .save-row input{height:2.25rem;border:1px solid var(--field);border-radius:999px;background:var(--card);padding:0 .9rem;font-size:.85rem;width:12rem}
@@ -258,12 +259,12 @@ button:focus-visible,input:focus-visible{outline:3px solid rgba(47,91,234,.45);o
           <div>
             <p class="chip-title">Weight on front / rear wheel</p>
             <div class="chips" data-k="split">
-              <button type="button" class="chip" data-v="47">47/53<small>Default</small></button>
-              <button type="button" class="chip" data-v="45">45/55<small>Upright</small></button>
+              <button type="button" class="chip" data-v="46">46/54<small>Default</small></button>
+              <button type="button" class="chip" data-v="44">44/56<small>Upright</small></button>
               <button type="button" class="chip" data-v="42">42/58<small>Rear bags</small></button>
               <button type="button" class="chip" data-v="40">40/60<small>Loaded</small></button>
             </div>
-            <p class="split-note">47/53 reproduces SRAM's front/rear gap. Pick a more rearward split if you sit upright or carry weight at the back.</p>
+            <p class="split-note">46/54 reproduces SRAM's front/rear gap. Pick a more rearward split if you sit upright or carry weight at the back.</p>
           </div>
           <div class="foot"><span>System weight</span><strong id="f-load"></strong></div>
         </div>
@@ -362,18 +363,31 @@ button:focus-visible,input:focus-visible{outline:3px solid rgba(47,91,234,.45);o
           <h3>The basis</h3>
           <p>Pressure is set so each tyre compresses by roughly the same amount under its share of the load. This is the "15% tyre drop" idea from Frank Berto's measurements, which most calculators (Silca, ENVE, Zipp) start from. Heavier loads need more pressure; wider tyres need much less.</p>
           <h3>The formula</h3>
-          <div class="formula">psi = <span id="m-k"></span> × wheel load<sup id="m-a"></sup> ÷ effective width<sup id="m-b"></sup></div>
-          <p>Wheel load is system weight × that wheel's share. Effective width is the printed width + 0.4 × (inner rim − 21 mm), because a wider rim spreads the tyre. The constants were fitted to results from the <a href="https://axs.sram.com/guides/tire/pressure" target="_blank" rel="noopener">SRAM AXS tyre pressure guide</a>, which doesn't publish its formula.</p>
+          <div class="formula">rear psi = <span id="m-k"></span> × (system weight + <span id="m-c"></span>)<sup id="m-a"></sup> ÷ effective width<sup id="m-b"></sup></div>
+          <p>System weight is rider plus bike in kg. The front runs 6% below the rear, as SRAM does; this matches a 46/54 weight split, and other splits shift each wheel by its change in load. The +160 kg term reproduces SRAM's gentle rise with weight, which is closer to straight-line than a plain power law. Effective width is the printed width + 0.4 × (inner rim − 21 mm), because a wider rim spreads the tyre. The constants were fitted to results from the <a href="https://axs.sram.com/guides/tire/pressure" target="_blank" rel="noopener">SRAM AXS tyre pressure guide</a>, which doesn't publish its formula.</p>
         </div>
         <div>
           <h3>Adjustments (they multiply)</h3>
-          <p><strong>Gravel</strong> × 0.90 and <strong>Wet</strong> × 0.90, both from SRAM's outputs. Together they give × 0.81, about 19% lower. <strong>650b</strong> × 1.08 (SRAM). <strong>Hookless</strong> × 0.91 (SRAM), then capped at 72.5 psi (5 bar). <strong>Inner tube</strong> × 1.05 for pinch-flat margin. <strong>Thin casing</strong> × 1.03, <strong>reinforced</strong> × 0.96. Tube and casing factors are estimates, not SRAM figures. Hooked and straight-side rims are treated the same.</p>
+          <p><strong>Gravel</strong> × 0.90 and <strong>Wet</strong> × 0.90, both from SRAM's outputs. Together they give × 0.81, about 19% lower. That's sensible for tubeless gravel tyres, where wet grip matters most; with tubes the page warns when pressure gets low enough to risk pinch flats. <strong>650b</strong> × 1.08 (SRAM). <strong>Hookless</strong> × 0.90 (SRAM), then capped at 72.5 psi (5 bar). <strong>Inner tube</strong> × 1.05 for pinch-flat margin. <strong>Thin casing</strong> × 1.03, <strong>reinforced</strong> × 0.96. Tube and casing factors are estimates, not SRAM figures. Straight-side rims are hookless in shape and carry the same 5 bar limit, so they get the hookless factor and the cap. SRAM doesn't say how it treats them, so that choice is ours.</p>
           <h3>Precision and temperature</h3>
           <p>Results are rounded to the nearest psi with a ±3% range, which is how closely the model follows SRAM. Pressure changes about 1 psi for every 4 °C at road pressures (less on gravel), so set it at the temperature you'll ride in.</p>
         </div>
         <div class="full">
           <h3>Checked against SRAM AXS (standard casing, tubeless, dry unless stated)</h3>
           <div class="mscroll"><table class="mtable"><thead><tr><th>Case</th><th>SRAM F / R</th><th>This tool F / R</th><th>Diff</th></tr></thead><tbody id="m-rows"></tbody></table></div>
+          <p class="split-note">System weights run from 45 to 129 kg, tyres from 28 to 50 mm.</p>
+        </div>
+        <div class="full">
+          <h3>Why other calculators give different numbers</h3>
+          <p>SRAM AXS is the reference here: the tool is built to agree with it, not to average the field. Other calculators make different choices. Silca works from measured (not printed) width and its own rough-surface model, and usually comes out higher. ENVE and CADEX use their own rim charts. Expect a few psi of difference, sometimes more. A <a href="https://www.slowtwitch.com/cycling/tire-pressure-calculator-wars/" target="_blank" rel="noopener">2023 Slowtwitch comparison</a> for a 77 kg rider on 28 mm tyres on a 23 mm rim found:</p>
+          <div class="mscroll"><table class="mtable"><thead><tr><th>Calculator</th><th>Front / rear psi</th></tr></thead><tbody>
+            <tr><td>SRAM / Zipp (2023 version)</td><td>58 / 61</td></tr>
+            <tr><td>ENVE</td><td>61 (one figure)</td></tr>
+            <tr><td>CADEX</td><td>61 (one figure)</td></tr>
+            <tr><td>Silca</td><td>69 / 71</td></tr>
+            <tr><td>This tool (77 kg total)</td><td id="m-st"></td></tr>
+          </tbody></table></div>
+          <p class="split-note">The article doesn't give the bike weight, so this tool's row treats 77 kg as the total weight.</p>
         </div>
       </div>
     </details>
@@ -411,13 +425,12 @@ button:focus-visible,input:focus-visible{outline:3px solid rgba(47,91,234,.45);o
 {
 const WIDTHS={road:[25,28,30,32],gravel:[38,40,45,50]};
 const RIMS={road:[19,21,23,25],gravel:[23,25,27]};
-const DEF={type:'road',wet:'dry',rider:75,bike:8.5,width:28,rim:21,wheel:'700c',rimType:'crochet',casing:'standard',split:47,tube:'tubeless'};
+const DEF={type:'road',wet:'dry',rider:75,bike:8.5,width:28,rim:21,wheel:'700c',rimType:'crochet',casing:'standard',split:46,tube:'tubeless'};
 const BIKE_DEF={road:8.5,gravel:9.8};
-// Fitted to 8 SRAM AXS results (tubeless, standard casing): psi = KW * wheelLoad^A / effectiveWidth^B
-const K=437.49,A=0.5272,B=1.2546,RIM_GAIN=0.4,RIM_REF=21;
-const F0=0.4707; // front share that reproduces SRAM's fixed front/rear ratio (0.94)
-const KW=K/((1-F0)**A);
-const SURF={road:1,gravel:0.9},WET=0.9,WHEEL={'700c':1,'650b':1.08},HOOKLESS=0.9117,TUBE=1.05;
+// Fitted to 12 SRAM AXS results (tubeless, standard casing): rear psi = K * (systemWeight + C)^A / effectiveWidth^B
+const K=2.6422,A=1.3561,B=1.2574,C=159.54,RIM_GAIN=0.4,RIM_REF=21;
+const F0=0.46,FRONT=0.94; // SRAM runs the front a fixed 6% below the rear; 46/54 is the default split
+const SURF={road:1,gravel:0.9},WET=0.9,WHEEL={'700c':1,'650b':1.08},HOOKLESS=0.903,TUBE=1.05;
 const CASING={thin:1.03,standard:1,reinforced:0.96};
 const HOOKLESS_MAX=72.5,PSI_BAR=14.5038;
 const NUM=['rider','bike','width','rim'],NUMK=['width','rim','split'];
@@ -427,6 +440,7 @@ const RIMNAME={hookless:'hookless',crochet:'hooked',straight:'straight-side'};
 let s={...DEF},saved=[],unit='psi';
 try{const u=localStorage.getItem('tpc-unit');if(['psi','bar','both'].includes(u))unit=u}catch(e){}
 try{const v=JSON.parse(localStorage.getItem('tpc-v1')||'null');if(v)s={...DEF,...v}}catch(e){}
+if(![46,44,42,40].includes(s.split))s.split=46;
 try{saved=JSON.parse(localStorage.getItem('tpc-bikes')||'[]')||[]}catch(e){saved=[]}
 
 const $=id=>document.getElementById(id);
@@ -437,9 +451,13 @@ function pressure(o){
   const load=o.rider+o.bike,f=o.split/100;
   const eff=o.width+RIM_GAIN*(o.rim-RIM_REF);
   if(!(load>0&&eff>10))return null;
-  const m=SURF[o.type]*(o.wet==='wet'?WET:1)*WHEEL[o.wheel]*CASING[o.casing]*(o.rimType==='hookless'?HOOKLESS:1)*(o.tube==='tube'?TUBE:1);
-  let front=KW*(load*f)**A/eff**B*m,rear=KW*(load*(1-f))**A/eff**B*m,capped=false;
-  if(o.rimType==='hookless'){
+  const hl=o.rimType!=='crochet';
+  const m=SURF[o.type]*(o.wet==='wet'?WET:1)*WHEEL[o.wheel]*CASING[o.casing]*(hl?HOOKLESS:1)*(o.tube==='tube'?TUBE:1);
+  // Base is SRAM's rear pressure; a non-default split moves each wheel by its change in load,
+  // using the model's local sensitivity to load (e = A*L/(L+C)).
+  const base=K*(load+C)**A/eff**B*m,e=A*load/(load+C);
+  let front=base*FRONT*(f/F0)**e,rear=base*((1-f)/(1-F0))**e,capped=false;
+  if(hl){
     if(rear>HOOKLESS_MAX){rear=HOOKLESS_MAX;capped=true}
     if(front>HOOKLESS_MAX){front=HOOKLESS_MAX;capped=true}
   }
@@ -448,14 +466,14 @@ function pressure(o){
 
 function warnings(o,r){
   const w=[],ratio=o.width/o.rim;
-  if(o.rimType==='hookless'&&o.width<25)w.push(['danger','Hookless rims need a tyre of at least 25 mm. Don\'t ride this combination.']);
+  if(o.rimType!=='crochet'&&o.width<25)w.push(['danger','Hookless and straight-side rims need a tyre of at least 25 mm. Don\'t ride this combination.']);
   if(ratio<1.05)w.push(['danger',`A ${o.width} mm tyre is too narrow for a ${o.rim} mm inner rim. It may not seat or hold safely. Check the rim maker's tyre chart.`]);
   else if(ratio<1.15)w.push(['warn',`A ${o.width} mm tyre is at the narrow limit for a ${o.rim} mm rim. Check that the rim maker approves it.`]);
   if(ratio>2.7)w.push(['warn',`A ${o.width} mm tyre is very wide for a ${o.rim} mm rim. It may roll in corners and feel vague. A wider rim suits it better.`]);
-  if(r&&r.capped)w.push(['danger','Capped at 72.5 psi, the hookless rim limit. The recommended pressure is higher, so use a wider tyre.']);
+  if(r&&r.capped)w.push(['danger','Capped at 72.5 psi, the 5 bar limit for hookless and straight-side rims. The recommended pressure is higher, so use a wider tyre.']);
   if(r&&Math.max(r.front,r.rear)>100)w.push(['warn','Above 100 psi. Check the maximum printed on your tyre and rim.']);
   if(r&&o.tube==='tube'&&Math.min(r.front,r.rear)<(o.type==='road'?55:28))w.push(['warn','Low pressure with an inner tube raises the risk of pinch flats. Add a few psi if you hit potholes or rocks.']);
-  if(o.rimType==='hookless'&&o.tube==='tube')w.push(['warn','Hookless rims need hookless-approved tubeless-ready tyres, even when running a tube.']);
+  if(o.rimType!=='crochet'&&o.tube==='tube')w.push(['warn','Hookless and straight-side rims need hookless-approved tubeless-ready tyres, even when running a tube.']);
   return w;
 }
 
@@ -469,6 +487,7 @@ function summary(o,r){
 }
 
 function renderSaved(){
+  if(!saved.length){$('saved-list').innerHTML='<span class="empty-bikes">No saved bikes yet. Save this setup to bring it back in one tap.</span>';return}
   $('saved-list').innerHTML=saved.map((b,i)=>{
     const on=JSON.stringify(b.s)===JSON.stringify(s);
     return `<span class="saved${on?' on':''}"><button type="button" data-load="${i}">${esc(b.name)}</button><button type="button" class="x" data-del="${i}" aria-label="Delete ${esc(b.name)}">×</button></span>`}).join('');
@@ -561,7 +580,7 @@ $('btn-save-ok').addEventListener('click',doSave);
 $('save-name').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();doSave()}if(e.key==='Escape'){$('save-row').classList.remove('show');$('btn-save').style.display=''}});
 $('saved-list').addEventListener('click',e=>{
   const l=e.target.closest('[data-load]'),d=e.target.closest('[data-del]');
-  if(l){s={...DEF,...saved[+l.dataset.load].s};setType(s.type);render();toast(`Loaded "${saved[+l.dataset.load].name}"`)}
+  if(l){s={...DEF,...saved[+l.dataset.load].s};if(![46,44,42,40].includes(s.split))s.split=46;setType(s.type);render();toast(`Loaded "${saved[+l.dataset.load].name}"`)}
   if(d){const b=saved.splice(+d.dataset.del,1)[0];persist();render();toast(`Deleted "${b.name}"`)}
 });
 $('btn-copy').addEventListener('click',async()=>{
@@ -571,7 +590,7 @@ $('btn-copy').addEventListener('click',async()=>{
 });
 
 // Method table
-$('m-k').textContent=fmt(KW,0);$('m-a').textContent=A.toFixed(2);$('m-b').textContent=B.toFixed(2);
+$('m-k').textContent=K.toFixed(3);$('m-c').textContent=fmt(C,0);$('m-a').textContent=A.toFixed(3);$('m-b').textContent=B.toFixed(3);
 const REF=[
   ['Road, 78 kg, 28 mm, 21 mm hooked',{type:'road',wet:'dry',rider:70,bike:8,width:28,rim:21,rimType:'crochet',wheel:'700c'},61.7,65.6],
   ['Road, 90.8 kg, 30 mm, 21 mm hooked',{type:'road',wet:'dry',rider:83,bike:7.8,width:30,rim:21,rimType:'crochet',wheel:'700c'},62.6,66.6],
@@ -580,12 +599,19 @@ const REF=[
   ['Gravel, 84.8 kg, 45 mm, 24 mm hookless',{type:'gravel',wet:'dry',rider:75,bike:9.8,width:45,rim:24,rimType:'hookless',wheel:'700c'},28.6,30.4],
   ['Gravel, 84.8 kg, 47 mm, 24 mm hooked',{type:'gravel',wet:'dry',rider:75,bike:9.8,width:47,rim:24,rimType:'crochet',wheel:'700c'},29.7,31.6],
   ['Gravel 650b, 84.8 kg, 45 mm, 24 mm hookless',{type:'gravel',wet:'dry',rider:75,bike:9.8,width:45,rim:24,rimType:'hookless',wheel:'650b'},30.9,32.8],
-  ['Gravel 650b, 84.8 kg, 47 mm, 24 mm hooked',{type:'gravel',wet:'dry',rider:75,bike:9.8,width:47,rim:24,rimType:'crochet',wheel:'650b'},32.1,34.1]
+  ['Gravel 650b, 84.8 kg, 47 mm, 24 mm hooked',{type:'gravel',wet:'dry',rider:75,bike:9.8,width:47,rim:24,rimType:'crochet',wheel:'650b'},32.1,34.1],
+  ['Light rider: gravel, 45 kg, 40 mm, 21 mm hooked',{type:'gravel',wet:'dry',rider:35,bike:10,width:40,rim:21,rimType:'crochet',wheel:'700c'},29.6,31.5],
+  ['Light rider: gravel 650b, 45 kg, 40 mm, 21 mm hooked',{type:'gravel',wet:'dry',rider:35,bike:10,width:40,rim:21,rimType:'crochet',wheel:'650b'},32.0,34.0],
+  ['Light rider: road, 62.5 kg, 28 mm, 21 mm hooked',{type:'road',wet:'dry',rider:55,bike:7.5,width:28,rim:21,rimType:'crochet',wheel:'700c'},56.5,60.1],
+  ['Heavy rider: road, 129 kg, 32 mm, 21 mm hooked',{type:'road',wet:'dry',rider:120,bike:9,width:32,rim:21,rimType:'crochet',wheel:'700c'},68.7,73.1],
+  ['Wide tyre, wet: gravel, 90 kg, 50 mm, 25 mm hooked',{type:'gravel',wet:'wet',rider:80,bike:10,width:50,rim:25,rimType:'crochet',wheel:'700c'},24.9,26.5]
 ];
 $('m-rows').innerHTML=REF.map(([n,o,F,R])=>{
-  const r=pressure({...DEF,...o,casing:'standard',split:47,tube:'tubeless'});
+  const r=pressure({...DEF,...o,casing:'standard',split:46,tube:'tubeless'});
   const d=Math.round(((r.front/F+r.rear/R)/2-1)*1000)/10||0;
-  return `<tr><td>${n}</td><td>${F} / ${R}</td><td>${r.front.toFixed(1)} / ${r.rear.toFixed(1)}</td><td class="diff">${d>0?'+':''}${d.toFixed(1)}%</td></tr>`}).join('');
+  return `<tr><td>${n}</td><td>${F.toFixed(1)} / ${R.toFixed(1)}</td><td>${r.front.toFixed(1)} / ${r.rear.toFixed(1)}</td><td class="diff">${d>0?'+':''}${d.toFixed(1)}%</td></tr>`}).join('');
+
+{const r=pressure({...DEF,type:'road',wet:'dry',rider:69.1,bike:8,width:28,rim:23,rimType:'crochet',wheel:'700c',casing:'standard',split:46,tube:'tubeless'});$('m-st').textContent=`${Math.round(r.front)} / ${Math.round(r.rear)}`}
 
 // Sticky result bar on narrow screens while the result tiles are off screen
 const resEl=document.querySelector('.results'),bar=$('sticky-res');
