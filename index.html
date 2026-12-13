@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Tyre pressure calculator</title>
-<meta name="claude:search" content="A road and gravel bike tyre pressure calculator styled like the Cycling Fuel Planner. Enter rider and bike weight in kilograms, pick a tyre width with quick buttons, rim width, wheel size, rim type, casing and conditions, and read front and rear pressures in psi on coloured result tiles.">
+<meta name="claude:search" content="A road and gravel bike tyre pressure calculator styled like the Cycling Fuel Planner, calibrated against the SRAM AXS guide. Enter rider and bike weight in kilograms, pick a tyre width with quick buttons, rim width, wheel size, rim type, casing and conditions, and read front and rear pressures in psi on coloured result tiles.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -51,7 +51,10 @@ nav.tabs svg{width:1.2rem;height:1.2rem}
 .dark .master{box-shadow:none}
 .mhead{display:flex;align-items:center;justify-content:space-between;gap:.5rem;padding:0 .15rem .9rem;border-bottom:1px solid var(--line);margin-bottom:1rem}
 .mhead span:first-child{font-size:1.45rem;font-weight:800;letter-spacing:-.01em}
-.mhead span:last-child{font-size:.75rem;font-weight:600;color:var(--muted)}
+.modesw{display:inline-flex;gap:2px;padding:2px;border:1px solid var(--line);border-radius:999px;background:var(--card);flex:none}
+.modesw button{border:0;background:transparent;color:var(--muted);font-weight:700;font-size:.78rem;padding:.32rem .85rem;border-radius:999px;cursor:pointer;white-space:nowrap}
+.modesw button[aria-pressed=true]{background:var(--brand);color:#fff}
+@media (max-width:700px){.modesw button{padding:.5rem .9rem}}
 .cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1rem;align-items:stretch}
 .card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:1.1rem;display:flex;flex-direction:column;gap:.9rem}
 .hrow{display:flex;align-items:center;gap:.7rem}
@@ -105,9 +108,6 @@ input[type=number]{-moz-appearance:textfield}
 [data-kpi=rear]{--k:#E8590C;--m:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round'><circle cx='12' cy='12' r='9'/><circle cx='12' cy='12' r='2'/><path d='M12 3v7M12 14v7M3 12h7M14 12h7'/></svg>")}
 [data-kpi=load]{--k:#7A4FD6;--m:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><path d='M6 8h12l2 12H4z'/><path d='M9 8a3 3 0 0 1 6 0'/></svg>")}
 [data-kpi=setup]{--k:#14935F;--m:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round'><path d='M4 17a8 8 0 1 1 16 0'/><path d='M12 17l4-5'/></svg>")}
-.warn{display:none;margin-top:.875rem;padding:.6rem .9rem;border-radius:14px;font-size:.8rem;font-weight:600;color:#92400e;background:#fef3c7;border:1px solid #fcd34d}
-.dark .warn{color:#fde68a;background:rgba(245,158,11,.16);border-color:rgba(245,158,11,.45)}
-.warn.show{display:block}
 
 .site-foot{text-align:center;padding:.4rem 0 1.4rem;color:var(--muted);font-size:.78rem;line-height:1.5}
 .site-foot p{margin:0}
@@ -150,6 +150,58 @@ button:focus-visible,input:focus-visible{outline:3px solid rgba(47,91,234,.45);o
   .results{gap:.6rem}
 }
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
+
+/* Weight split, warnings, actions, method */
+.split-note{font-size:11px;color:var(--muted);margin-top:.35rem;line-height:1.35}
+.warns{display:grid;gap:.5rem;margin-top:.875rem}
+.warn{padding:.6rem .9rem;border-radius:14px;font-size:.8rem;font-weight:600;color:#92400e;background:#fef3c7;border:1px solid #fcd34d}
+.dark .warn{color:#fde68a;background:rgba(245,158,11,.16);border-color:rgba(245,158,11,.45)}
+.warn.danger{color:#991b1b;background:#fee2e2;border-color:#fca5a5}
+.dark .warn.danger{color:#fecaca;background:rgba(220,38,38,.18);border-color:rgba(248,113,113,.5)}
+.actions{display:flex;flex-wrap:wrap;align-items:center;gap:.5rem;margin-top:1rem;padding-top:.9rem;border-top:1px solid var(--line)}
+.actions .lbl2{font-size:.75rem;font-weight:700;color:var(--muted);margin-right:.25rem}
+.pill{display:inline-flex;align-items:center;gap:.4rem;min-height:2.25rem;padding:.25rem .95rem;border-radius:999px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);font-size:.8rem;font-weight:700;cursor:pointer}
+.pill:hover{border-color:#2F5BEA}
+.pill.primary{background:#2F5BEA;border-color:#2F5BEA;color:#fff}
+.saved{display:inline-flex;align-items:center;border:1.5px solid var(--line);border-radius:999px;background:var(--card);overflow:hidden}
+.saved button{border:0;background:none;cursor:pointer;font-size:.8rem;font-weight:700;padding:.45rem .3rem .45rem .85rem;color:var(--ink)}
+.saved button.x{padding:.45rem .7rem .45rem .35rem;color:var(--muted);font-weight:800}
+.saved button.x:hover{color:#C2410C}
+.saved.on{border-color:#2F5BEA}
+.save-row{display:none;gap:.4rem;align-items:center;flex-wrap:wrap}
+.save-row.show{display:flex}
+.save-row input{height:2.25rem;border:1px solid var(--field);border-radius:999px;background:var(--card);padding:0 .9rem;font-size:.85rem;width:12rem}
+.toast{position:fixed;left:50%;bottom:1.2rem;transform:translateX(-50%) translateY(200%);z-index:95;padding:.6rem 1.1rem;border-radius:999px;background:#0B2A5B;color:#fff;font-size:.85rem;font-weight:700;transition:transform .25s;pointer-events:none}
+.toast.show{transform:translateX(-50%) translateY(0)}
+.method{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:0}
+.method>summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:.7rem;padding:1rem 1.25rem;font-weight:700}
+.method>summary::-webkit-details-marker{display:none}
+.method>summary::after{content:"";margin-left:auto;width:.55rem;height:.55rem;border-right:2.5px solid var(--muted);border-bottom:2.5px solid var(--muted);transform:rotate(45deg);transition:transform .15s}
+.method[open]>summary::after{transform:rotate(-135deg)}
+.method>summary .ico{width:2.4rem;height:2.4rem}
+.method>summary .ico svg{width:1.25rem;height:1.25rem}
+.mbody{padding:0 1.25rem 1.25rem;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1rem 2rem;font-size:.9rem}
+.mbody h3{font-size:.8rem;font-weight:800;color:var(--muted);margin:0 0 .3rem}
+.mbody p{margin:0 0 .5rem;line-height:1.5}
+.mbody .full{grid-column:1/-1}
+.formula{font-weight:700;background:var(--sub);border:1px solid var(--line);border-radius:12px;padding:.6rem .8rem;margin:.3rem 0 .6rem;overflow-x:auto;white-space:nowrap}
+.mtable{width:100%;border-collapse:collapse;font-size:.82rem}
+.mtable th{font-size:.72rem;font-weight:600;color:var(--muted);text-align:right;padding:.5rem .6rem;background:var(--sub)}
+.mtable th:first-child{text-align:left;border-radius:10px 0 0 10px}.mtable th:last-child{border-radius:0 10px 10px 0}
+.mtable td{padding:.55rem .6rem;border-top:1px solid var(--line);text-align:right;white-space:nowrap}
+.mtable td:first-child{text-align:left;white-space:normal;font-weight:600}
+.mtable .diff{color:var(--muted)}
+.mscroll{overflow-x:auto}
+.mbody a{color:var(--readout);font-weight:600}
+.sticky-res{display:none}
+@media (max-width:1023px){
+  .sticky-res{display:flex;position:fixed;left:50%;bottom:.75rem;transform:translateX(-50%) translateY(160%);z-index:60;gap:1rem;align-items:center;padding:.55rem 1.1rem;border-radius:999px;background:var(--card);border:1px solid var(--line);box-shadow:0 12px 32px -10px rgba(20,30,60,.45);font-size:.85rem;font-weight:600;color:var(--muted);white-space:nowrap;transition:transform .2s}
+  .sticky-res.show{transform:translateX(-50%) translateY(0)}
+  .sticky-res b{font-size:1.25rem;font-weight:800;margin-left:.3rem}
+  .sticky-res .f b{color:#2F5BEA}.sticky-res .r b{color:#E8590C}
+  .mbody{grid-template-columns:1fr}
+}
+@media (max-width:700px){.pill{min-height:2.6rem}.save-row input{width:100%;height:2.6rem;font-size:16px}}
 </style>
 </head>
 <body>
@@ -182,7 +234,7 @@ button:focus-visible,input:focus-visible{outline:3px solid rgba(47,91,234,.45);o
 
   <main>
     <section class="master" aria-label="Tyre setup">
-      <div class="mhead"><span>Tyre Setup</span><span>Weight, tyre &amp; rim</span></div>
+      <div class="mhead"><span>Tyre Setup</span><span class="modesw" role="group" aria-label="Pressure units"><button type="button" data-unit="psi">psi</button><button type="button" data-unit="bar">bar</button><button type="button" data-unit="both">Both</button></span></div>
 
       <div class="cards">
         <div class="card">
@@ -202,6 +254,16 @@ button:focus-visible,input:focus-visible{outline:3px solid rgba(47,91,234,.45);o
               <div class="stepper-btns"><button type="button" data-step="bike" data-d="1" aria-label="Increase bike weight">▲</button><button type="button" data-step="bike" data-d="-1" aria-label="Decrease bike weight">▼</button></div></div>
             <input class="smooth-range" type="range" data-for="bike" min="5" max="25" step="0.1" aria-label="Bike weight slider">
             <p class="hint">Include bottles, bags and anything you carry.</p>
+          </div>
+          <div>
+            <p class="chip-title">Weight on front / rear wheel</p>
+            <div class="chips" data-k="split">
+              <button type="button" class="chip" data-v="47">47/53<small>Default</small></button>
+              <button type="button" class="chip" data-v="45">45/55<small>Upright</small></button>
+              <button type="button" class="chip" data-v="42">42/58<small>Rear bags</small></button>
+              <button type="button" class="chip" data-v="40">40/60<small>Loaded</small></button>
+            </div>
+            <p class="split-note">47/53 reproduces SRAM's front/rear gap. Pick a more rearward split if you sit upright or carry weight at the back.</p>
           </div>
           <div class="foot"><span>System weight</span><strong id="f-load"></strong></div>
         </div>
@@ -233,6 +295,13 @@ button:focus-visible,input:focus-visible{outline:3px solid rgba(47,91,234,.45);o
             <div class="chips" data-k="wet">
               <button type="button" class="chip" data-v="dry">Dry</button>
               <button type="button" class="chip" data-v="wet">Wet</button>
+            </div>
+          </div>
+          <div>
+            <p class="chip-title">Setup</p>
+            <div class="chips" data-k="tube">
+              <button type="button" class="chip" data-v="tubeless">Tubeless</button>
+              <button type="button" class="chip" data-v="tube">Inner tube<small>+5%</small></button>
             </div>
           </div>
         </div>
@@ -270,17 +339,52 @@ button:focus-visible,input:focus-visible{outline:3px solid rgba(47,91,234,.45);o
       </div>
 
       <div class="results" aria-live="polite">
-        <div data-kpi="front"><div class="kl">Front tyre</div><div class="kv"><span id="k-front">–</span><small>psi</small></div><div class="ks" id="k-front-s"></div></div>
-        <div data-kpi="rear"><div class="kl">Rear tyre</div><div class="kv"><span id="k-rear">–</span><small>psi</small></div><div class="ks" id="k-rear-s"></div></div>
-        <div data-kpi="load"><div class="kl">System weight</div><div class="kv"><span id="k-load">–</span><small>kg</small></div><div class="ks">Rider plus bike</div></div>
+        <div data-kpi="front"><div class="kl">Front tyre</div><div class="kv"><span id="k-front">–</span><small class="u">psi</small></div><div class="ks" id="k-front-s"></div></div>
+        <div data-kpi="rear"><div class="kl">Rear tyre</div><div class="kv"><span id="k-rear">–</span><small class="u">psi</small></div><div class="ks" id="k-rear-s"></div></div>
+        <div data-kpi="load"><div class="kl">System weight</div><div class="kv"><span id="k-load">–</span><small>kg</small></div><div class="ks" id="k-load-s">Rider plus bike</div></div>
         <div data-kpi="setup"><div class="kl">Setup</div><div class="kv"><span id="k-setup">–</span><small>mm</small></div><div class="ks" id="k-setup-s"></div></div>
       </div>
-      <div class="warn" id="warn" role="status"></div>
+      <div class="warns" id="warns" role="status"></div>
+
+      <div class="actions">
+        <span class="lbl2">My bikes</span>
+        <span id="saved-list" style="display:contents"></span>
+        <button type="button" class="pill" id="btn-save">+ Save this setup</button>
+        <span class="save-row" id="save-row"><input id="save-name" type="text" maxlength="24" placeholder="Name, e.g. Race bike" aria-label="Setup name"><button type="button" class="pill primary" id="btn-save-ok">Save</button></span>
+        <button type="button" class="pill" id="btn-copy" style="margin-left:auto">Copy setup</button>
+      </div>
     </section>
+
+    <details class="method" id="method" style="margin-top:1.5rem">
+      <summary><span class="ico amber" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19h16M7 15l3-4 3 2 4-6"/></svg></span>How it's calculated</summary>
+      <div class="mbody">
+        <div>
+          <h3>The basis</h3>
+          <p>Pressure is set so each tyre compresses by roughly the same amount under its share of the load. This is the "15% tyre drop" idea from Frank Berto's measurements, which most calculators (Silca, ENVE, Zipp) start from. Heavier loads need more pressure; wider tyres need much less.</p>
+          <h3>The formula</h3>
+          <div class="formula">psi = <span id="m-k"></span> × wheel load<sup id="m-a"></sup> ÷ effective width<sup id="m-b"></sup></div>
+          <p>Wheel load is system weight × that wheel's share. Effective width is the printed width + 0.4 × (inner rim − 21 mm), because a wider rim spreads the tyre. The constants were fitted to results from the <a href="https://axs.sram.com/guides/tire/pressure" target="_blank" rel="noopener">SRAM AXS tyre pressure guide</a>, which doesn't publish its formula.</p>
+        </div>
+        <div>
+          <h3>Adjustments (they multiply)</h3>
+          <p><strong>Gravel</strong> × 0.90 and <strong>Wet</strong> × 0.90, both from SRAM's outputs. Together they give × 0.81, about 19% lower. <strong>650b</strong> × 1.08 (SRAM). <strong>Hookless</strong> × 0.91 (SRAM), then capped at 72.5 psi (5 bar). <strong>Inner tube</strong> × 1.05 for pinch-flat margin. <strong>Thin casing</strong> × 1.03, <strong>reinforced</strong> × 0.96. Tube and casing factors are estimates, not SRAM figures. Hooked and straight-side rims are treated the same.</p>
+          <h3>Precision and temperature</h3>
+          <p>Results are rounded to the nearest psi with a ±3% range, which is how closely the model follows SRAM. Pressure changes about 1 psi for every 4 °C at road pressures (less on gravel), so set it at the temperature you'll ride in.</p>
+        </div>
+        <div class="full">
+          <h3>Checked against SRAM AXS (standard casing, tubeless, dry unless stated)</h3>
+          <div class="mscroll"><table class="mtable"><thead><tr><th>Case</th><th>SRAM F / R</th><th>This tool F / R</th><th>Diff</th></tr></thead><tbody id="m-rows"></tbody></table></div>
+        </div>
+      </div>
+    </details>
   </main>
+
+  <div class="sticky-res" id="sticky-res" aria-hidden="true"><span class="f">Front<b id="s-front">–</b></span><span class="r">Rear<b id="s-rear">–</b></span><span id="s-unit">psi</span></div>
+  <div class="toast" id="toast" role="status"></div>
 
   <footer class="site-foot">
     <p>&copy; <span id="foot-year">2026</span> stealthcycle &middot; Tyre Pressure Calculator</p>
+    <p>Calibrated against the <a href="https://axs.sram.com/guides/tire/pressure" target="_blank" rel="noopener">SRAM AXS tyre pressure guide</a>.</p>
     <p>Estimates only. Use as a starting point, fine-tune by feel and stay within your tyre and rim limits.</p>
   </footer>
 </div>
@@ -292,12 +396,13 @@ button:focus-visible,input:focus-visible{outline:3px solid rgba(47,91,234,.45);o
       <ol class="howto-steps">
         <li><strong>Pick Road or Gravel</strong> with the switch at the top. Gravel runs about 10% lower for grip on loose surfaces.</li>
         <li><strong>Enter rider and bike weight</strong> in kg, including bottles, bags and kit.</li>
-        <li><strong>Tap your tyre width</strong> (or type any width), then choose casing and Dry or Wet. Wet takes about 10% off.</li>
-        <li><strong>Set your inner rim width</strong>, wheel size and rim type. Wider rims spread the tyre and lower the pressure a little.</li>
+        <li><strong>Tap your tyre width</strong> (or type any width), then choose casing, Dry or Wet, and tubeless or inner tube.</li>
+        <li><strong>Set your inner rim width</strong>, wheel size and rim type. You'll get a warning if the tyre and rim don't suit each other.</li>
+        <li><strong>Save the setup</strong> under My bikes to bring it back later, or copy it to share.</li>
         <li><strong>Read front and rear psi</strong> from the coloured tiles. The rear runs higher because it carries more of your weight.</li>
       </ol>
       <p class="howto-h">How it works</p>
-      <p class="muted">Pressures are tubeless starting points, based on the load each tyre carries and its width on your rim. The casing adjustment is an estimate. Hookless rims are capped at 72.5 psi (5 bar).</p>
+      <p class="muted">The formula, every adjustment and a comparison with SRAM AXS results are under "How it's calculated" below the calculator.</p>
     </div>
   </div>
 </div>
@@ -306,45 +411,75 @@ button:focus-visible,input:focus-visible{outline:3px solid rgba(47,91,234,.45);o
 {
 const WIDTHS={road:[25,28,30,32],gravel:[38,40,45,50]};
 const RIMS={road:[19,21,23,25],gravel:[23,25,27]};
-const DEF={type:'road',wet:'dry',rider:75,bike:8.5,width:28,rim:21,wheel:'700c',rimType:'crochet',casing:'standard'};
+const DEF={type:'road',wet:'dry',rider:75,bike:8.5,width:28,rim:21,wheel:'700c',rimType:'crochet',casing:'standard',split:47,tube:'tubeless'};
 const BIKE_DEF={road:8.5,gravel:9.8};
-// Base model (dry, tubeless, standard casing, 700c): rear psi = K * load^A / effectiveWidth^B
-const K=709.5,A=0.5737,B=1.4573,RIM_GAIN=0.4,RIM_REF=21,FRONT=0.94;
-const SURF={road:1,gravel:0.9},WET=0.9,WHEEL={'700c':1,'650b':1.08};
+// Fitted to 8 SRAM AXS results (tubeless, standard casing): psi = KW * wheelLoad^A / effectiveWidth^B
+const K=437.49,A=0.5272,B=1.2546,RIM_GAIN=0.4,RIM_REF=21;
+const F0=0.4707; // front share that reproduces SRAM's fixed front/rear ratio (0.94)
+const KW=K/((1-F0)**A);
+const SURF={road:1,gravel:0.9},WET=0.9,WHEEL={'700c':1,'650b':1.08},HOOKLESS=0.9117,TUBE=1.05;
 const CASING={thin:1.03,standard:1,reinforced:0.96};
-const HOOKLESS_MAX=72.5;
-const NUM=['rider','bike','width','rim'];
+const HOOKLESS_MAX=72.5,PSI_BAR=14.5038;
+const NUM=['rider','bike','width','rim'],NUMK=['width','rim','split'];
 const STEP={rider:0.5,bike:0.1,width:1,rim:1};
+const RIMNAME={hookless:'hookless',crochet:'hooked',straight:'straight-side'};
 
-let s={...DEF};
+let s={...DEF},saved=[],unit='psi';
+try{const u=localStorage.getItem('tpc-unit');if(['psi','bar','both'].includes(u))unit=u}catch(e){}
 try{const v=JSON.parse(localStorage.getItem('tpc-v1')||'null');if(v)s={...DEF,...v}}catch(e){}
+try{saved=JSON.parse(localStorage.getItem('tpc-bikes')||'[]')||[]}catch(e){saved=[]}
 
 const $=id=>document.getElementById(id);
 const fmt=(v,d)=>Number(v.toFixed(d)).toString();
+const esc=x=>String(x).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 
-function calc(){
-  const load=s.rider+s.bike;
-  const eff=s.width+RIM_GAIN*(s.rim-RIM_REF);
+function pressure(o){
+  const load=o.rider+o.bike,f=o.split/100;
+  const eff=o.width+RIM_GAIN*(o.rim-RIM_REF);
   if(!(load>0&&eff>10))return null;
-  let rear=K*load**A/eff**B*SURF[s.type]*(s.wet==='wet'?WET:1)*WHEEL[s.wheel]*CASING[s.casing];
-  let front=rear*FRONT,capped=false;
-  if(s.rimType==='hookless'){
+  const m=SURF[o.type]*(o.wet==='wet'?WET:1)*WHEEL[o.wheel]*CASING[o.casing]*(o.rimType==='hookless'?HOOKLESS:1)*(o.tube==='tube'?TUBE:1);
+  let front=KW*(load*f)**A/eff**B*m,rear=KW*(load*(1-f))**A/eff**B*m,capped=false;
+  if(o.rimType==='hookless'){
     if(rear>HOOKLESS_MAX){rear=HOOKLESS_MAX;capped=true}
     if(front>HOOKLESS_MAX){front=HOOKLESS_MAX;capped=true}
   }
-  return {front,rear,load,capped};
+  return {front,rear,load,capped,f};
+}
+
+function warnings(o,r){
+  const w=[],ratio=o.width/o.rim;
+  if(o.rimType==='hookless'&&o.width<25)w.push(['danger','Hookless rims need a tyre of at least 25 mm. Don\'t ride this combination.']);
+  if(ratio<1.05)w.push(['danger',`A ${o.width} mm tyre is too narrow for a ${o.rim} mm inner rim. It may not seat or hold safely. Check the rim maker's tyre chart.`]);
+  else if(ratio<1.15)w.push(['warn',`A ${o.width} mm tyre is at the narrow limit for a ${o.rim} mm rim. Check that the rim maker approves it.`]);
+  if(ratio>2.7)w.push(['warn',`A ${o.width} mm tyre is very wide for a ${o.rim} mm rim. It may roll in corners and feel vague. A wider rim suits it better.`]);
+  if(r&&r.capped)w.push(['danger','Capped at 72.5 psi, the hookless rim limit. The recommended pressure is higher, so use a wider tyre.']);
+  if(r&&Math.max(r.front,r.rear)>100)w.push(['warn','Above 100 psi. Check the maximum printed on your tyre and rim.']);
+  if(r&&o.tube==='tube'&&Math.min(r.front,r.rear)<(o.type==='road'?55:28))w.push(['warn','Low pressure with an inner tube raises the risk of pinch flats. Add a few psi if you hit potholes or rocks.']);
+  if(o.rimType==='hookless'&&o.tube==='tube')w.push(['warn','Hookless rims need hookless-approved tubeless-ready tyres, even when running a tube.']);
+  return w;
 }
 
 function chips(el,list,unit){el.innerHTML=list.map(v=>`<button type="button" class="chip" data-v="${v}">${v}<small>${unit}</small></button>`).join('')}
-
 function setRange(r){const p=(r.value-r.min)/(r.max-r.min)*100;r.style.setProperty('--p',p+'%')}
+const keyOf=g=>g.dataset.k||(g.id==='width-chips'?'width':'rim');
+
+function summary(o,r){
+  const b=v=>(v/PSI_BAR).toFixed(1),p=(f,R)=>unit==='bar'?`front ${b(f)} bar, rear ${b(R)} bar`:unit==='both'?`front ${Math.round(f)} psi (${b(f)} bar), rear ${Math.round(R)} psi (${b(R)} bar)`:`front ${Math.round(f)} psi, rear ${Math.round(R)} psi`;
+  return `${o.type==='road'?'Road':'Gravel'}, ${o.wet}: ${fmt(o.rider,1)} kg rider + ${fmt(o.bike,1)} kg bike, ${o.width} mm ${o.casing} tyres ${o.tube==='tube'?'with tubes':'tubeless'} on ${o.rim} mm ${RIMNAME[o.rimType]} ${o.wheel} rims, ${o.split}/${100-o.split} split → ${p(r.front,r.rear)}`;
+}
+
+function renderSaved(){
+  $('saved-list').innerHTML=saved.map((b,i)=>{
+    const on=JSON.stringify(b.s)===JSON.stringify(s);
+    return `<span class="saved${on?' on':''}"><button type="button" data-load="${i}">${esc(b.name)}</button><button type="button" class="x" data-del="${i}" aria-label="Delete ${esc(b.name)}">×</button></span>`}).join('');
+}
 
 function render(){
   document.querySelectorAll('nav.tabs button').forEach(b=>b.setAttribute('aria-selected',String(b.dataset.type===s.type)));
   document.querySelectorAll('.chips').forEach(g=>{
-    const k=g.dataset.k||(g.id==='width-chips'?'width':'rim');
+    const k=keyOf(g);
     g.querySelectorAll('.chip').forEach(b=>{
-      const v=k==='width'||k==='rim'?Number(b.dataset.v):b.dataset.v;
+      const v=NUMK.includes(k)?Number(b.dataset.v):b.dataset.v;
       b.classList.toggle('on',s[k]===v);b.setAttribute('aria-pressed',String(s[k]===v));
     });
   });
@@ -357,20 +492,25 @@ function render(){
   $('ro-bike').textContent=fmt(s.bike,1)+' kg';
   $('ro-width').textContent=s.width+' mm';
   $('ro-rim').textContent=s.rim+' mm';
-  const r=calc(),w=$('warn');
-  if(!r){['k-front','k-rear','k-load','k-setup'].forEach(id=>$(id).textContent='–');return}
-  $('k-front').textContent=r.front.toFixed(1);
-  $('k-rear').textContent=r.rear.toFixed(1);
-  $('k-front-s').textContent=(r.front/14.5038).toFixed(2).replace(/0$/,'')+' bar equivalent · '+(s.wet==='wet'?'wet':'dry');
-  $('k-rear-s').textContent='+'+(r.rear-r.front).toFixed(1)+' psi over the front';
+  const r=pressure(s);
+  if(!r){['k-front','k-rear','k-load','k-setup','s-front','s-rear'].forEach(id=>$(id).textContent='–');return}
+  const isBar=unit==='bar';
+  const big=v=>isBar?(v/PSI_BAR).toFixed(1):String(Math.round(v));
+  const rng=v=>isBar?`${(v*0.97/PSI_BAR).toFixed(1)}–${(v*1.03/PSI_BAR).toFixed(1)} bar`:`${Math.round(v*0.97)}–${Math.round(v*1.03)} psi`;
+  const sub=v=>`Range ${rng(v)}`+(unit==='both'?` · ≈ ${(v/PSI_BAR).toFixed(1)} bar`:'');
+  document.querySelectorAll('.modesw [data-unit]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.unit===unit)));
+  document.querySelectorAll('.kv .u').forEach(e=>e.textContent=isBar?'bar':'psi');
+  $('k-front').textContent=big(r.front);$('k-rear').textContent=big(r.rear);
+  $('s-front').textContent=big(r.front);$('s-rear').textContent=big(r.rear);$('s-unit').textContent=isBar?'bar':'psi';
+  $('k-front-s').textContent=sub(r.front);
+  $('k-rear-s').textContent=sub(r.rear);
   $('k-load').textContent=fmt(r.load,1);
+  $('k-load-s').textContent=`Front ${fmt(r.load*r.f,1)} kg · rear ${fmt(r.load*(1-r.f),1)} kg`;
   $('f-load').textContent=fmt(r.load,1)+' kg';
   $('k-setup').textContent=s.width;
-  $('k-setup-s').textContent=`${s.wheel} on ${s.rim} mm ${s.rimType==='hookless'?'hookless':s.rimType==='crochet'?'hooked':'straight side'} rim`;
-  let msg='';
-  if(r.capped)msg='Capped at 72.5 psi, the hookless rim limit. A wider tyre would let you run the recommended pressure.';
-  else if(s.rimType==='hookless'&&s.width<25)msg='Hookless rims need a tyre of at least 25 mm.';
-  w.textContent=msg;w.classList.toggle('show',!!msg);
+  $('k-setup-s').textContent=`${s.tube==='tube'?'Tube':'Tubeless'} · ${s.wheel} · ${s.rim} mm ${RIMNAME[s.rimType]} rim`;
+  $('warns').innerHTML=warnings(s,r).map(([l,m])=>`<div class="warn${l==='danger'?' danger':''}">${esc(m)}</div>`).join('');
+  renderSaved();
   try{localStorage.setItem('tpc-v1',JSON.stringify(s))}catch(e){}
 }
 
@@ -387,15 +527,16 @@ function setType(t){
 function setNum(k,v){
   const el=$(k),min=+el.min,max=+el.max;
   if(!Number.isFinite(v))return;
-  s[k]=Math.round(Math.min(max,Math.max(min,v))/STEP[k])*STEP[k];
-  s[k]=Number(s[k].toFixed(1));
+  s[k]=Number((Math.round(Math.min(max,Math.max(min,v))/STEP[k])*STEP[k]).toFixed(1));
 }
+
+let tt;function toast(m){const t=$('toast');t.textContent=m;t.classList.add('show');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('show'),2200)}
 
 document.querySelectorAll('nav.tabs button').forEach(b=>b.addEventListener('click',()=>{setType(b.dataset.type);render()}));
 document.querySelectorAll('.chips').forEach(g=>g.addEventListener('click',e=>{
   const b=e.target.closest('.chip');if(!b)return;
-  const k=g.dataset.k||(g.id==='width-chips'?'width':'rim');
-  s[k]=k==='width'||k==='rim'?Number(b.dataset.v):b.dataset.v;
+  const k=keyOf(g);
+  s[k]=NUMK.includes(k)?Number(b.dataset.v):b.dataset.v;
   render();
 }));
 for(const k of NUM){
@@ -404,6 +545,54 @@ for(const k of NUM){
 }
 document.querySelectorAll('.smooth-range').forEach(r=>r.addEventListener('input',()=>{setRange(r);setNum(r.dataset.for,parseFloat(r.value));render()}));
 document.querySelectorAll('[data-step]').forEach(b=>b.addEventListener('click',()=>{const k=b.dataset.step;setNum(k,s[k]+STEP[k]*Number(b.dataset.d));render()}));
+
+document.querySelectorAll('.modesw [data-unit]').forEach(b=>b.addEventListener('click',()=>{unit=b.dataset.unit;try{localStorage.setItem('tpc-unit',unit)}catch(e){}render()}));
+
+// Saved bikes
+const persist=()=>{try{localStorage.setItem('tpc-bikes',JSON.stringify(saved))}catch(e){}};
+$('btn-save').addEventListener('click',()=>{$('save-row').classList.add('show');$('btn-save').style.display='none';$('save-name').value='';$('save-name').focus()});
+function doSave(){
+  const n=$('save-name').value.trim()||`Bike ${saved.length+1}`;
+  const i=saved.findIndex(b=>b.name===n);
+  if(i>=0)saved[i].s={...s};else saved.push({name:n,s:{...s}});
+  persist();$('save-row').classList.remove('show');$('btn-save').style.display='';render();toast(`Saved "${n}"`);
+}
+$('btn-save-ok').addEventListener('click',doSave);
+$('save-name').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();doSave()}if(e.key==='Escape'){$('save-row').classList.remove('show');$('btn-save').style.display=''}});
+$('saved-list').addEventListener('click',e=>{
+  const l=e.target.closest('[data-load]'),d=e.target.closest('[data-del]');
+  if(l){s={...DEF,...saved[+l.dataset.load].s};setType(s.type);render();toast(`Loaded "${saved[+l.dataset.load].name}"`)}
+  if(d){const b=saved.splice(+d.dataset.del,1)[0];persist();render();toast(`Deleted "${b.name}"`)}
+});
+$('btn-copy').addEventListener('click',async()=>{
+  const r=pressure(s);if(!r)return;
+  const txt=summary(s,r);
+  try{await navigator.clipboard.writeText(txt);toast('Setup copied')}catch(e){toast('Copy not allowed here');}
+});
+
+// Method table
+$('m-k').textContent=fmt(KW,0);$('m-a').textContent=A.toFixed(2);$('m-b').textContent=B.toFixed(2);
+const REF=[
+  ['Road, 78 kg, 28 mm, 21 mm hooked',{type:'road',wet:'dry',rider:70,bike:8,width:28,rim:21,rimType:'crochet',wheel:'700c'},61.7,65.6],
+  ['Road, 90.8 kg, 30 mm, 21 mm hooked',{type:'road',wet:'dry',rider:83,bike:7.8,width:30,rim:21,rimType:'crochet',wheel:'700c'},62.6,66.6],
+  ['Road, 109 kg, 32 mm, 21 mm hooked',{type:'road',wet:'dry',rider:100,bike:9,width:32,rim:21,rimType:'crochet',wheel:'700c'},62.7,66.7],
+  ['Road, 84.8 kg, 45 mm, 24 mm hookless',{type:'road',wet:'dry',rider:75,bike:9.8,width:45,rim:24,rimType:'hookless',wheel:'700c'},31.8,33.8],
+  ['Gravel, 84.8 kg, 45 mm, 24 mm hookless',{type:'gravel',wet:'dry',rider:75,bike:9.8,width:45,rim:24,rimType:'hookless',wheel:'700c'},28.6,30.4],
+  ['Gravel, 84.8 kg, 47 mm, 24 mm hooked',{type:'gravel',wet:'dry',rider:75,bike:9.8,width:47,rim:24,rimType:'crochet',wheel:'700c'},29.7,31.6],
+  ['Gravel 650b, 84.8 kg, 45 mm, 24 mm hookless',{type:'gravel',wet:'dry',rider:75,bike:9.8,width:45,rim:24,rimType:'hookless',wheel:'650b'},30.9,32.8],
+  ['Gravel 650b, 84.8 kg, 47 mm, 24 mm hooked',{type:'gravel',wet:'dry',rider:75,bike:9.8,width:47,rim:24,rimType:'crochet',wheel:'650b'},32.1,34.1]
+];
+$('m-rows').innerHTML=REF.map(([n,o,F,R])=>{
+  const r=pressure({...DEF,...o,casing:'standard',split:47,tube:'tubeless'});
+  const d=Math.round(((r.front/F+r.rear/R)/2-1)*1000)/10||0;
+  return `<tr><td>${n}</td><td>${F} / ${R}</td><td>${r.front.toFixed(1)} / ${r.rear.toFixed(1)}</td><td class="diff">${d>0?'+':''}${d.toFixed(1)}%</td></tr>`}).join('');
+
+// Sticky result bar on narrow screens while the result tiles are off screen
+const resEl=document.querySelector('.results'),bar=$('sticky-res');
+if('IntersectionObserver' in window){
+  const io=new IntersectionObserver(es=>{for(const e of es)bar.classList.toggle('show',!e.isIntersecting&&e.boundingClientRect.top>0)});
+  io.observe(resEl);
+}
 
 function themeLbl(){$('theme-lbl').textContent=document.documentElement.classList.contains('dark')?'Light mode':'Dark mode'}
 $('btn-theme').addEventListener('click',()=>{
@@ -416,8 +605,8 @@ $('btn-help').addEventListener('click',()=>{pop.classList.add('show');$('pop-clo
 $('pop-close').addEventListener('click',()=>pop.classList.remove('show'));
 pop.addEventListener('click',e=>{if(e.target===pop)pop.classList.remove('show')});
 document.addEventListener('keydown',e=>{if(e.key==='Escape')pop.classList.remove('show')});
-
 try{$('foot-year').textContent=new Date().getFullYear()}catch(e){}
+
 themeLbl();setType(s.type);render();
 }
 </script>
