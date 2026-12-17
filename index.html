@@ -3,6 +3,13 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#E3F0FA">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Tyre PSI">
 <title>Tyre pressure calculator</title>
 <meta name="claude:search" content="A road, gravel and mountain bike tyre pressure calculator styled like the Cycling Fuel Planner, calibrated against the SRAM AXS guide. Enter rider and bike weight in kilograms, pick a tyre width with quick buttons, rim width, wheel size, rim type, casing and conditions, and read front and rear pressures in psi on coloured result tiles.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -643,5 +650,6 @@ try{$('foot-year').textContent=new Date().getFullYear()}catch(e){}
 themeLbl();setType(s.type);render();
 }
 </script>
+<script>if('serviceWorker' in navigator&&location.protocol==='https:'){addEventListener('load',()=>{navigator.serviceWorker.register('sw.js').catch(()=>{})})}</script>
 </body>
 </html>
